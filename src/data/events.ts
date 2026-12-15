@@ -1,0 +1,370 @@
+/**
+ * Event propagation knowledge graph (local JSON, curated example chains).
+ *
+ * All links are EXAMPLE industry-chain relations. They are explicitly labelled in
+ * the UI as "预设产业链关系 / 假设性推演" — never as measured causality or fund flow.
+ */
+
+export interface EventNode {
+  id: string;
+  label: string;
+  layer: 0 | 1 | 2 | 3 | 4;
+  tone?: string;
+  note?: string;
+}
+
+export interface EventEdge {
+  from: string;
+  to: string;
+  strength: number; // 0.3 - 1
+}
+
+export interface MarketEvent {
+  id: string;
+  title: string;
+  en: string;
+  when: string;
+  category: '宏观' | '产业' | '技术' | '政策';
+  disclaimer: string;
+  nodes: EventNode[];
+  edges: EventEdge[];
+  /** 例：行业历史表现参考（演示数据） */
+  sectorImpact: { name: string; pct: number }[];
+  narrative: string[];
+}
+
+const macro = (id: string, label: string, note: string): EventNode => ({
+  id,
+  label,
+  layer: 1,
+  tone: '#00E5FF',
+  note,
+});
+
+const industry = (id: string, label: string, tone: string): EventNode => ({
+  id,
+  label,
+  layer: 2,
+  tone,
+});
+
+const chain = (id: string, label: string): EventNode => ({
+  id,
+  label,
+  layer: 3,
+  tone: '#8FB6C9',
+});
+
+const company = (id: string, label: string): EventNode => ({
+  id,
+  label,
+  layer: 4,
+  tone: '#FFD166',
+});
+
+export const EVENTS: MarketEvent[] = [
+  {
+    id: 'fed-cut',
+    title: '美联储降息 25BP',
+    en: 'FED RATE CUT 25BP',
+    when: '假设情景 · T+0',
+    category: '宏观',
+    disclaimer: '预设产业链关系与假设性推演，非真实因果关系',
+    nodes: [
+      { id: 'evt', label: '美联储降息', layer: 0, tone: '#A855F7' },
+      macro('usd', '美元指数', '走弱'),
+      macro('bond', '美债收益率', '下行'),
+      macro('liquidity', '全球流动性', '边际宽松'),
+      macro('cnh', '人民币汇率', '升值压力'),
+      industry('gold', '黄金', '#FFD166'),
+      industry('nonferrous', '有色金属', '#FFB020'),
+      industry('broker', '券商', '#38BDF8'),
+      industry('biotech', '创新药', '#4ADE80'),
+      industry('realestate', '地产链', '#F472B6'),
+      chain('goldmine', '金矿采选'),
+      chain('copper', '铜冶炼'),
+      chain('brokerage', '经纪业务'),
+      chain('cxo', 'CXO 外包'),
+      chain('financing', '融资成本'),
+      company('c1', '山东黄金'),
+      company('c2', '紫金矿业'),
+      company('c3', '中信证券'),
+      company('c4', '药明康德'),
+      company('c5', '保利发展'),
+      industry('growth', '成长风格', '#7C5CFF'),
+      chain('valuation', '贴现率下移'),
+      company('c6', '科创 50 成分'),
+    ],
+    edges: [
+      { from: 'evt', to: 'usd', strength: 1 },
+      { from: 'evt', to: 'bond', strength: 0.95 },
+      { from: 'evt', to: 'liquidity', strength: 0.9 },
+      { from: 'usd', to: 'cnh', strength: 0.8 },
+      { from: 'usd', to: 'gold', strength: 0.85 },
+      { from: 'bond', to: 'growth', strength: 0.75 },
+      { from: 'liquidity', to: 'broker', strength: 0.7 },
+      { from: 'liquidity', to: 'biotech', strength: 0.65 },
+      { from: 'cnh', to: 'realestate', strength: 0.6 },
+      { from: 'gold', to: 'goldmine', strength: 0.9 },
+      { from: 'goldmine', to: 'c1', strength: 0.85 },
+      { from: 'nonferrous', to: 'copper', strength: 0.8 },
+      { from: 'copper', to: 'c2', strength: 0.8 },
+      { from: 'broker', to: 'brokerage', strength: 0.85 },
+      { from: 'brokerage', to: 'c3', strength: 0.8 },
+      { from: 'biotech', to: 'cxo', strength: 0.75 },
+      { from: 'cxo', to: 'c4', strength: 0.8 },
+      { from: 'realestate', to: 'financing', strength: 0.7 },
+      { from: 'financing', to: 'c5', strength: 0.7 },
+      { from: 'growth', to: 'valuation', strength: 0.8 },
+      { from: 'valuation', to: 'c6', strength: 0.7 },
+      { from: 'bond', to: 'nonferrous', strength: 0.45 },
+    ],
+    sectorImpact: [
+      { name: '有色金属', pct: 3.2 },
+      { name: '非银金融', pct: 2.4 },
+      { name: '医药生物', pct: 1.6 },
+      { name: '银行', pct: -0.4 },
+    ],
+    narrative: ['全球流动性预期变化', '贴现率 → 估值分母', '资源品与成长风格同时受益'],
+  },
+  {
+    id: 'oil',
+    title: '国际油价单周上涨 9%',
+    en: 'BRENT +9% WoW',
+    when: '假设情景 · T+0',
+    category: '宏观',
+    disclaimer: '预设产业链关系与假设性推演，非真实因果关系',
+    nodes: [
+      { id: 'evt', label: '油价 +9%', layer: 0, tone: '#A855F7' },
+      macro('cpi', '输入型通胀', '抬升'),
+      macro('rate', '利率预期', '偏鹰'),
+      macro('margin', '中下游毛利', '承压'),
+      industry('oilgas', '油气开采', '#FFB020'),
+      industry('coal', '煤炭', '#FFD166'),
+      industry('chem', '化工', '#22D3EE'),
+      industry('airline', '航空', '#F472B6'),
+      industry('auto2', '汽车', '#38BDF8'),
+      chain('drilling', '油服工程'),
+      chain('refine', '炼化'),
+      chain('nv', '新能源替代'),
+      chain('fuel', '航油成本'),
+      company('o1', '中国海油'),
+      company('o2', '中海油服'),
+      company('o3', '荣盛石化'),
+      company('o4', '中国国航'),
+      company('o5', '宁德时代'),
+      industry('logistics', '航运物流', '#00FFB2'),
+      chain('freight', '运价'),
+      company('o6', '中远海控'),
+    ],
+    edges: [
+      { from: 'evt', to: 'cpi', strength: 1 },
+      { from: 'evt', to: 'oilgas', strength: 1 },
+      { from: 'evt', to: 'coal', strength: 0.6 },
+      { from: 'evt', to: 'chem', strength: 0.75 },
+      { from: 'evt', to: 'airline', strength: 0.85 },
+      { from: 'evt', to: 'logistics', strength: 0.6 },
+      { from: 'cpi', to: 'rate', strength: 0.7 },
+      { from: 'rate', to: 'margin', strength: 0.55 },
+      { from: 'oilgas', to: 'drilling', strength: 0.9 },
+      { from: 'drilling', to: 'o2', strength: 0.8 },
+      { from: 'oilgas', to: 'o1', strength: 0.9 },
+      { from: 'chem', to: 'refine', strength: 0.8 },
+      { from: 'refine', to: 'o3', strength: 0.75 },
+      { from: 'airline', to: 'fuel', strength: 0.85 },
+      { from: 'fuel', to: 'o4', strength: 0.8 },
+      { from: 'cpi', to: 'nv', strength: 0.4 },
+      { from: 'nv', to: 'o5', strength: 0.65 },
+      { from: 'logistics', to: 'freight', strength: 0.8 },
+      { from: 'freight', to: 'o6', strength: 0.75 },
+      { from: 'rate', to: 'auto2', strength: 0.45 },
+    ],
+    sectorImpact: [
+      { name: '石油石化', pct: 4.1 },
+      { name: '煤炭', pct: 2.7 },
+      { name: '交通运输', pct: -1.9 },
+      { name: '基础化工', pct: 1.1 },
+    ],
+    narrative: ['成本端冲击沿产业链传导', '上游受益 / 中下游毛利承压', '替代能源获得相对估值'],
+  },
+  {
+    id: 'ai',
+    title: '大模型推理成本下降 80%',
+    en: 'INFERENCE COST -80%',
+    when: '产业事件 · T+0',
+    category: '技术',
+    disclaimer: '预设产业链关系与假设性推演，非真实因果关系',
+    nodes: [
+      { id: 'evt', label: '推理成本骤降', layer: 0, tone: '#A855F7' },
+      macro('capex', '算力资本开支', '上修'),
+      macro('price', 'API 价格', '下探'),
+      macro('adopt', '企业渗透率', '抬升'),
+      industry('compute', '算力', '#00E5FF'),
+      industry('app', 'AI 应用', '#7C5CFF'),
+      industry('idc', '数据中心', '#22D3EE'),
+      industry('edge', '端侧 AI', '#00FFB2'),
+      industry('media2', '传媒内容', '#F472B6'),
+      chain('gpu', '加速卡'),
+      chain('liquid', '液冷'),
+      chain('agent', 'Agent 应用'),
+      chain('sensor', '视觉模组'),
+      company('a1', '中际旭创'),
+      company('a2', '浪潮信息'),
+      company('a3', '英维克'),
+      company('a4', '科大讯飞'),
+      company('a5', '立讯精密'),
+      company('a6', '光线传媒'),
+      industry('power', '电力设备', '#FFD166'),
+      chain('power2', '用电需求'),
+    ],
+    edges: [
+      { from: 'evt', to: 'price', strength: 1 },
+      { from: 'evt', to: 'adopt', strength: 0.9 },
+      { from: 'evt', to: 'app', strength: 0.95 },
+      { from: 'adopt', to: 'capex', strength: 0.85 },
+      { from: 'capex', to: 'compute', strength: 0.95 },
+      { from: 'compute', to: 'gpu', strength: 0.85 },
+      { from: 'gpu', to: 'a1', strength: 0.8 },
+      { from: 'compute', to: 'a2', strength: 0.8 },
+      { from: 'compute', to: 'idc', strength: 0.8 },
+      { from: 'idc', to: 'liquid', strength: 0.85 },
+      { from: 'liquid', to: 'a3', strength: 0.8 },
+      { from: 'app', to: 'agent', strength: 0.9 },
+      { from: 'agent', to: 'a4', strength: 0.8 },
+      { from: 'app', to: 'media2', strength: 0.6 },
+      { from: 'media2', to: 'a6', strength: 0.7 },
+      { from: 'edge', to: 'sensor', strength: 0.75 },
+      { from: 'sensor', to: 'a5', strength: 0.7 },
+      { from: 'idc', to: 'power', strength: 0.6 },
+      { from: 'power', to: 'power2', strength: 0.7 },
+    ],
+    sectorImpact: [
+      { name: '通信', pct: 3.8 },
+      { name: '计算机', pct: 4.6 },
+      { name: '传媒', pct: 2.2 },
+      { name: '电子', pct: 2.9 },
+    ],
+    narrative: ['成本曲线下降 → 应用爆发', '算力需求与电力约束同步上升', '端侧渗透率是二阶变量'],
+  },
+  {
+    id: 'nev',
+    title: '新能源车购置税减免延续',
+    en: 'NEV TAX BREAK EXTENDED',
+    when: '政策事件 · T+0',
+    category: '政策',
+    disclaimer: '预设产业链关系与假设性推演，非真实因果关系',
+    nodes: [
+      { id: 'evt', label: '购置税减免', layer: 0, tone: '#A855F7' },
+      macro('demand', '终端需求', '提前释放'),
+      macro('margin2', '整车毛利', '承压'),
+      macro('pen', '渗透率', '继续抬升'),
+      industry('vehicle', '整车', '#38BDF8'),
+      industry('battery', '动力电池', '#00FFB2'),
+      industry('parts', '零部件', '#22D3EE'),
+      industry('charge', '充电桩', '#00E5FF'),
+      industry('li', '锂矿', '#FFB020'),
+      chain('cathode', '正极材料'),
+      chain('cell', '电芯'),
+      chain('module', '热管理'),
+      chain('grid', '配电改造'),
+      company('n1', '比亚迪'),
+      company('n2', '宁德时代'),
+      company('n3', '亿纬锂能'),
+      company('n4', '三花智控'),
+      company('n5', '盛弘股份'),
+      company('n6', '赣锋锂业'),
+      industry('insur', '车险', '#F472B6'),
+      chain('adas', '智驾方案'),
+    ],
+    edges: [
+      { from: 'evt', to: 'demand', strength: 1 },
+      { from: 'evt', to: 'pen', strength: 0.9 },
+      { from: 'demand', to: 'vehicle', strength: 0.95 },
+      { from: 'vehicle', to: 'n1', strength: 0.9 },
+      { from: 'vehicle', to: 'margin2', strength: 0.7 },
+      { from: 'vehicle', to: 'battery', strength: 0.85 },
+      { from: 'battery', to: 'cell', strength: 0.9 },
+      { from: 'cell', to: 'n2', strength: 0.85 },
+      { from: 'cell', to: 'n3', strength: 0.7 },
+      { from: 'battery', to: 'cathode', strength: 0.75 },
+      { from: 'cathode', to: 'li', strength: 0.8 },
+      { from: 'li', to: 'n6', strength: 0.75 },
+      { from: 'parts', to: 'module', strength: 0.8 },
+      { from: 'module', to: 'n4', strength: 0.8 },
+      { from: 'charge', to: 'grid', strength: 0.7 },
+      { from: 'grid', to: 'n5', strength: 0.7 },
+      { from: 'vehicle', to: 'adas', strength: 0.6 },
+      { from: 'pen', to: 'insur', strength: 0.5 },
+    ],
+    sectorImpact: [
+      { name: '汽车', pct: 3.1 },
+      { name: '电力设备', pct: 2.6 },
+      { name: '有色金属', pct: 1.4 },
+      { name: '机械设备', pct: 0.9 },
+    ],
+    narrative: ['政策脉冲 → 需求提前释放', '量增与价减同时发生', '上游资源弹性最大'],
+  },
+  {
+    id: 'semi',
+    title: '半导体设备国产化率突破',
+    en: 'SEMI EQUIP LOCALISATION',
+    when: '产业事件 · T+0',
+    category: '产业',
+    disclaimer: '预设产业链关系与假设性推演，非真实因果关系',
+    nodes: [
+      { id: 'evt', label: '国产化率突破', layer: 0, tone: '#A855F7' },
+      macro('supply', '供应链安全', '溢价'),
+      macro('order', '设备订单', '上行'),
+      macro('cycle', '行业周期', '复苏'),
+      industry('equip', '半导体设备', '#00E5FF'),
+      industry('mat', '半导体材料', '#00FFB2'),
+      industry('foundry', '晶圆制造', '#22D3EE'),
+      industry('ic', '芯片设计', '#7C5CFF'),
+      industry('pcb', 'PCB 载板', '#FFD166'),
+      chain('etch', '刻蚀'),
+      chain('litho', '光刻'),
+      chain('wafer', '大硅片'),
+      chain('pack', '先进封装'),
+      company('s1', '北方华创'),
+      company('s2', '中微公司'),
+      company('s3', '沪硅产业'),
+      company('s4', '长电科技'),
+      company('s5', '中芯国际'),
+      company('s6', '韦尔股份'),
+      industry('consumer2', '消费电子', '#F472B6'),
+      chain('phone', '换机周期'),
+    ],
+    edges: [
+      { from: 'evt', to: 'order', strength: 1 },
+      { from: 'evt', to: 'supply', strength: 0.9 },
+      { from: 'evt', to: 'cycle', strength: 0.8 },
+      { from: 'order', to: 'equip', strength: 0.95 },
+      { from: 'equip', to: 'etch', strength: 0.9 },
+      { from: 'etch', to: 's1', strength: 0.85 },
+      { from: 'etch', to: 's2', strength: 0.8 },
+      { from: 'equip', to: 'litho', strength: 0.7 },
+      { from: 'equip', to: 'mat', strength: 0.8 },
+      { from: 'mat', to: 'wafer', strength: 0.85 },
+      { from: 'wafer', to: 's3', strength: 0.8 },
+      { from: 'foundry', to: 's5', strength: 0.85 },
+      { from: 'cycle', to: 'foundry', strength: 0.8 },
+      { from: 'foundry', to: 'pack', strength: 0.7 },
+      { from: 'pack', to: 's4', strength: 0.75 },
+      { from: 'ic', to: 's6', strength: 0.7 },
+      { from: 'pcb', to: 'consumer2', strength: 0.6 },
+      { from: 'consumer2', to: 'phone', strength: 0.7 },
+      { from: 'supply', to: 'ic', strength: 0.6 },
+    ],
+    sectorImpact: [
+      { name: '电子', pct: 4.2 },
+      { name: '机械设备', pct: 2.8 },
+      { name: '基础化工', pct: 1.2 },
+      { name: '通信', pct: 1.8 },
+    ],
+    narrative: ['设备 → 材料 → 制造 的国产化递进', '订单周期领先业绩两个季度', '周期与成长共振'],
+  },
+];
+
+export function getEvent(id: string): MarketEvent {
+  return EVENTS.find((e) => e.id === id) || EVENTS[0];
+}
